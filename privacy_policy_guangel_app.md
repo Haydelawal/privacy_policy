@@ -6,7 +6,7 @@ Guangel collects only what it needs to alert the people you trust and never sell
 
 Guangel is developed and operated by Hayde117 ("we", "us", "our"), an independent developer. Hayde117 is the data controller for the personal data described here.
 
-- **Effective date:** 24 November 2026
+- **Effective date:** 24 November 2026 (last updated 12 December 2026: battery level and what happened during an alert, and downloading and printing from the link)
 - **Contact:** haydelawal@gmail.com
 - **Applies to:** the Guangel app on Google Play and the App Store, and the web page your trusted contacts open from a Guangel link (the "viewer").
 
@@ -21,7 +21,8 @@ Everything Guangel stores in the cloud lives in Google Firebase and Google Cloud
 | Email address and password | To sign you in | Firebase Authentication (password stored only as a one-way hash by Google) | No one | Until you delete your account |
 | Trusted contacts (name, phone, optional email) and groups | To know who to alert | Cloud Firestore | No one; the people themselves receive your alert texts | Until you delete them or your account |
 | Your own alert messages | To send the text you wrote | Cloud Firestore | Your chosen recipients, when you send an alert | Until you delete them or your account |
-| Location during an alert or check-in | To show your recipients where you are | Cloud Firestore | Anyone holding that alert's link, until the alert is deleted (read-only once sharing ends) | Your auto-delete setting (default 30 days, maximum 180) |
+| Location during an alert or check-in, with your phone's battery level | To show your recipients where you are, and whether your phone may run out | Cloud Firestore | Anyone holding that alert's link, until the alert is deleted (read-only once sharing ends) | Your auto-delete setting (default 30 days, maximum 180) |
+| What happened during an alert: when recording started and stopped, when your phone went offline or came back (and whether over Wi-Fi or mobile data), weak signal (Android), low battery, and when Guangel was stopped and came back | So your recipients, and you in History, can see what went wrong and play the recording from that moment | Cloud Firestore | Anyone holding that alert's link, until the alert is deleted (read-only once sharing ends) | Your auto-delete setting (default 30 days, maximum 180) |
 | Audio recorded during an alert | Evidence you choose to capture | Cloud Storage for Firebase | Anyone holding that alert's link: live, about a minute behind, while it records, then until the alert is deleted (read-only once sharing ends) | Your auto-delete setting (default 30 days, maximum 180) |
 | Alert and check-in records | Your History, and to make links work | Cloud Firestore | No one | Your auto-delete setting |
 | Names your recipients give when they tap "I've got this" | So you, and the others you alerted, know who is responding | Cloud Firestore | You, and anyone holding that alert's link, until the alert is deleted (read-only once sharing ends) | With the alert (your auto-delete setting) |
@@ -58,6 +59,8 @@ You choose to give us information about your trusted contacts. Please only add p
   - a **clearer recording** (64 kbps), sent when the alert ends, after the rest of the live one. Once it has arrived it replaces the live recording on the link page.
 
   Android always shows the microphone indicator and a notification while recording; iPhone shows its microphone indicator.
+- **Battery level.** While an alert is active, Guangel sends your phone's battery level (a percentage) and whether it is charging with each location update.
+- **What happened during the alert.** While an alert is active, Guangel notes when recording started and stopped (and where that moment falls in the recording), when your phone went offline or came back online and whether that was over Wi-Fi or mobile data, when the signal was weak (Android only), when the battery dropped to 15% and 5%, and, if Guangel was stopped (for example the phone restarted or the app was closed), when it stopped and came back and whether the phone restarted. To know this, Guangel notes on your phone every few seconds that the alert is still running; that note stays on your phone and is deleted when the alert ends. Nothing here is collected outside an active alert.
 - **Alert records.** For each alert: when it started and ended, which message was used, the sharing time you chose, and its status.
 - **Check-in timers.** The due time you set, the message you chose for it (if you picked one of your own instead of Guangel's usual wording), and whether you checked in. This is kept on your phone only. If a check-in alert goes out, it is stored like any other alert.
 
@@ -67,7 +70,7 @@ You choose to give us information about your trusted contacts. Please only add p
 - **Usage events** (Google Analytics for Firebase): basic events such as app opens and screen views, with an app-instance identifier. The iPhone app doesn't use Apple's advertising identifier and doesn't track you. We never log contact details, message text, locations or links.
 - **Notification token** (Firebase Cloud Messaging; on iPhone, through Apple's push service): a device token used to deliver Cate's safety tips if you turn them on, and occasional notices about the app, such as an available update. It is not linked to your account. While the decoy screen is on, the app doesn't show these, so a notification can't give it away (on iPhone it stops listening for them).
 - **Ads** (Google AdMob): your device and app details, IP address, how you interact with the ads, and on Android your device's advertising ID. The iPhone app never asks for Apple's advertising identifier, so it doesn't track you and shows no tracking prompt. Shown only on the Cate and History screens, never during an alert. Where the law requires it (for example in the EU and UK), Google asks for your consent first.
-- **Network status:** the app checks whether you are online (and, on Android, whether the connection is weak), on your phone only, so it can tell your recipients the link may be delayed. This is not sent to us.
+- **Network status:** the app checks whether you are online (and, on Android, whether the connection is weak), so it can tell your recipients the link may be delayed. Outside an alert this stays on your phone. During an alert, losing and regaining your connection (and, on Android, a weak signal) is saved with the alert, as described in section 3.2.
 
 ### 3.4 Information about people who open your link
 
@@ -133,7 +136,9 @@ An alert is a text message from your own phone number containing your message an
 **The link.** Each alert has its own link containing a long random code (256 bits). Anyone who has the link can open it in a browser, without an account, until the alert is deleted (see Expiry). It shows:
 
 - your message;
-- your latest location, its accuracy and when it was updated, plus your route (start and last-seen points);
+- your latest location, its accuracy and when it was updated, plus your route (start and last-seen points) with the times you were at each point;
+- your phone's battery level;
+- a "What happened" list: when recording started and stopped, when your phone was offline, low battery, and when Guangel was stopped and came back;
 - the audio recording, if one is being made: while the alert runs, the live recording about a minute behind; after it ends, the full recording;
 - the names of anyone who has said "I've got this", and when;
 - when live sharing ends.
@@ -142,7 +147,7 @@ It does **not** show your name, email, phone number or your other contacts.
 
 **Expiry.** Live sharing lasts for the sharing time you chose (15, 30 or 60 minutes; default 30), counted from when the alert started. Our server enforces this: after that, the link shows a read-only replay: the route, your message and any recording, with no live updates, no "I've got this" button and no responders' names. The replay keeps working until the alert is deleted, by you or by automatic deletion. Stopping an alert early stops new location updates immediately.
 
-**Forwarded links.** A link can be forwarded or copied by anyone who receives it, and we cannot undo what someone has already seen. Only send alerts to people you trust.
+**Forwarded links and copies.** A link can be forwarded or copied by anyone who receives it, and we cannot undo what someone has already seen. Anyone with the link can also download the recording and print or save the page (for example to give to the police), and copies they keep are outside our control: deleting the alert does not delete them. Only send alerts to people you trust.
 
 **Replay links.** In History you can make a separate replay link for a past alert, to show it to someone new. It opens the same read-only replay, works for 7 days, and stops working if you delete the alert. As with alert links, we store only a one-way hash of its code.
 
@@ -165,7 +170,7 @@ Your cloud data is stored by Google in the **europe-southwest1 (Madrid, Spain)**
 - All traffic between the app, the viewer and Google uses HTTPS (TLS). Data is encrypted at rest by Google.
 - Database rules let each signed-in user read and write only their own data. Link records and abuse counters can only be read by our servers.
 - We store only a one-way **hash** of each link's code, never the code itself. Someone who obtained a copy of our database could not use it to open your links.
-- Recordings are never public. The viewer plays them only to someone holding the alert's link: it passes the live recording through our server, and for the full recording gives a signed audio address that stops working after a few minutes.
+- Recordings are never public. The viewer plays them, and lets them be downloaded, only to someone holding the alert's link, passing them through our server; recordings from older app versions are given out as a signed audio address that stops working after a few minutes.
 - Our servers limit how many links each account can create (by default 10 per hour and 30 per day) and how often each IP address can load the viewer.
 - The viewer page tells search engines not to index it and does not send the link to other websites.
 
@@ -179,7 +184,7 @@ We share your information only with the people you choose to alert and with the 
 
 | Recipient | What they receive | Why |
 | --- | --- | --- |
-| **Your chosen recipients** | Your alert text, and through the link your location, route and recording (live while it records) until the alert is deleted (read-only once sharing ends) | Because you sent them an alert |
+| **Your chosen recipients** | Your alert text, and through the link your location, route, battery level, what happened during the alert and recording (live while it records) until the alert is deleted (read-only once sharing ends) | Because you sent them an alert |
 | **Your mobile carrier** | The text messages you send, like any SMS | To deliver them |
 | **Any app you share an alert through** | The alert text and link, when you pick that app in the share sheet | To deliver your alert to the person you chose there. That app's own privacy policy applies |
 | **Google LLC / Google Ireland** (Firebase and Google Cloud) | All cloud data listed above, as our data processor | Hosting, sign-in, database, storage, crash reporting, analytics, notifications. See [Firebase privacy](https://firebase.google.com/support/privacy) |
@@ -195,11 +200,11 @@ Guangel is a communication tool. **We do not contact emergency services for you,
 
 Alerts, locations and recordings are deleted automatically 30 days after the alert by default; you can change this to anywhere up to 180 days in Settings.
 
-**Automatic deletion.** A daily job on our server permanently deletes every alert older than your setting, with its locations, route, recording and link record. Alerts sent by a missed check-in follow the same setting.
+**Automatic deletion.** A daily job on our server permanently deletes every alert older than your setting, with its locations, route, battery levels, what happened, recording and link record. Alerts sent by a missed check-in follow the same setting.
 
 **Removed links.** When an alert is deleted, or a day after a replay link runs out, we keep only a one-way hash of its code and the time it was removed, for up to 180 days. This lets the page say "This link is no longer available". It contains nothing about you, your contacts or your location, and cannot be used to open the link.
 
-**Delete on demand.** In History you can delete a single alert, or all of them, at any time. This removes its locations, route, recording and link straight away, and its links (the alert link and any replay links) stop working.
+**Delete on demand.** In History you can delete a single alert, or all of them, at any time. This removes its locations, route, battery levels, what happened, recording and link straight away, and its links (the alert link and any replay links) stop working.
 
 **Delete your account.** In the app, open the menu, then Settings, then **Delete account**. You will be asked for your password. We then permanently delete:
 
